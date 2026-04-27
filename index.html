@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時間割変換くん</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f4f8; padding: 20px; }
+        .container { max-width: 400px; margin: 0 auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { font-size: 1.1rem; color: #333; margin-bottom: 15px; }
+        .week-selector { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .week-btn { padding: 8px 15px; border: 1px solid #007bff; background: white; color: #007bff; border-radius: 20px; cursor: pointer; }
+        .week-btn.active { background: #007bff; color: white; }
+        .input-group { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        span { width: 40px; font-size: 0.9rem; color: #666; }
+        input { width: 75%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+        button#convert-btn { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 5px; font-size: 1rem; cursor: pointer; margin-top: 10px; }
+        #result { margin-top: 20px; text-align: left; background: #f8f9fa; padding: 15px; border-radius: 5px; border-left: 5px solid #007bff; }
+        .period-res { font-weight: bold; margin-right: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>今週は何週？</h1>
+    <div class="week-selector">
+        <button class="week-btn active" onclick="setWeek('A')">A週</button>
+        <button class="week-btn" onclick="setWeek('B')">B週</button>
+        <button class="week-btn" onclick="setWeek('C')">C週</button>
+    </div>
+
+    <div id="inputs">
+        <div class="input-group"><span>1限</span><input type="text" class="num-input" placeholder="番号"></div>
+        <div class="input-group"><span>2限</span><input type="text" class="num-input" placeholder="番号"></div>
+        <div class="input-group"><span>3限</span><input type="text" class="num-input" placeholder="番号"></div>
+        <div class="input-group"><span>4限</span><input type="text" class="num-input" placeholder="番号"></div>
+        <div class="input-group"><span>5限</span><input type="text" class="num-input" placeholder="番号"></div>
+        <div class="input-group"><span>6限</span><input type="text" class="num-input" placeholder="番号"></div>
+    </div>
+
+    <button id="convert-btn" onclick="convert()">教科を表示</button>
+
+    <div id="result" style="display:none;">
+        <div id="res-list"></div>
+    </div>
+</div>
+
+<script>
+    let currentWeek = 'A';
+
+    const masterData = {
+        "1": "英語", "2": "体育", "3": "数学", "4": "理科", "5": "社会",
+        "6": "理科", "7": "数学", "8": "英語", "9": "体育", "10": "国語",
+        "11": "英語", "12": "家庭科", "13": "家庭科",
+        "15": "国語", "16": "国語", "17": "体育", "18": "音楽", "19": "社会",
+        "20": "数学", "22": "数学", "23": "社会", "24": "国語", "25": "理科", "26": "英語",
+        "総合": "総合", "学活": "学活", "道徳": "道徳"
+    };
+
+    function setWeek(week) {
+        currentWeek = week;
+        document.querySelectorAll('.week-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.innerText.includes(week));
+        });
+        convert(); // 週を切り替えたら自動再計算
+    }
+
+    function convert() {
+        const inputs = document.querySelectorAll('.num-input');
+        const resList = document.getElementById('res-list');
+        document.getElementById('result').style.display = "block";
+        resList.innerHTML = "";
+
+        inputs.forEach((input, index) => {
+            const val = input.value.trim().toUpperCase();
+            if (!val) return;
+
+            let subject = masterData[val] || "---";
+
+            // 特殊な番号（14と21）の処理
+            if (val === "14") {
+                if (currentWeek === 'A' || currentWeek === 'C') subject = "美術";
+                else if (currentWeek === 'B') subject = "音楽";
+            } else if (val === "21") {
+                if (currentWeek === 'A' || currentWeek === 'B') subject = "美術";
+                else if (currentWeek === 'C') subject = "---"; // C週は未定義？
+            }
+
+            const div = document.createElement('div');
+            div.innerHTML = `<span class="period-res">${index + 1}限:</span> ${subject}`;
+            resList.appendChild(div);
+        });
+    }
+</script>
+
+</body>
+</html>
